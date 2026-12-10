@@ -65,6 +65,23 @@ public function destroy(Course $course)
     ->with('success', 'Course deleted successfully!');
 }
 
+public function search(Request $request)
+{
+    $search = $request->input('search', '');
+
+    $user = $request->user();
+
+    $courses = $user->role === 'admin'
+        ? Course::query()
+        : $user->courses();
+
+    $courses = $courses
+        ->where('name', 'like', "%{$search}%")
+        ->get();
+
+    return response()->json($courses);
+}
+
 private function rules(): array
 {
 return [
